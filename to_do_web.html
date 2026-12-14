@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My Day</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #e9eef2;
+        --card: #fff;
+        --ink: #17324d;
+        --soft: #5b6f82;
+        --line: #d3dde5;
+        --mark: #ffe45c;
+        --high: #c2334d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #101a24;
+          --card: #192734;
+          --ink: #e6eef5;
+          --soft: #9db0c0;
+          --line: #2d4052;
+          --mark: #6b5c00;
+          --high: #ff8296;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 "Segoe UI",
+          system-ui,
+          sans-serif;
+      }
+      .app {
+        max-width: 860px;
+        margin: auto;
+        padding: 32px 16px;
+        display: grid;
+        grid-template-columns: 170px 1fr;
+        gap: 24px;
+      }
+      h1 {
+        font:
+          700 2.4rem/1.1 Bahnschrift,
+          "Segoe UI",
+          sans-serif;
+        margin: 0;
+      }
+      header {
+        grid-column: 1/-1;
+      }
+      header p {
+        margin: 4px 0;
+        color: var(--soft);
+      }
+      nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        background: var(--card);
+      }
+      button {
+        cursor: pointer;
+      }
+      nav button {
+        text-align: left;
+        border-color: transparent;
+        background: none;
+      }
+      nav button[aria-pressed="true"] {
+        background: var(--mark);
+        font-weight: 600;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      #title {
+        flex: 1 1 200px;
+      }
+      .add {
+        background: var(--ink);
+        color: var(--card);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        background: var(--card);
+        border-radius: 10px;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      li:last-child {
+        border: 0;
+      }
+      li input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--ink);
+      }
+      li span {
+        flex: 1;
+        overflow-wrap: anywhere;
+      }
+      li small {
+        color: var(--soft);
+      }
+      li .High {
+        color: var(--high);
+        font-weight: 600;
+      }
+      li.done span {
+        text-decoration: line-through;
+        color: var(--soft);
+      }
+      li button {
+        border: 0;
+        color: var(--soft);
+      }
+      #kiosk-exit {
+        display: none;
+      }
+      body.kiosk {
+        min-height: 100vh;
+      }
+      body.kiosk .app {
+        max-width: 1100px;
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        align-content: start;
+        gap: 28px;
+        padding: clamp(24px, 6vw, 72px);
+      }
+      body.kiosk header {
+        text-align: center;
+      }
+      body.kiosk h1 {
+        font-size: clamp(3rem, 9vw, 6rem);
+      }
+      body.kiosk header p {
+        font-size: 1.25rem;
+      }
+      body.kiosk #note,
+      body.kiosk #exp,
+      body.kiosk #imp,
+      body.kiosk nav,
+      body.kiosk form,
+      body.kiosk li button {
+        display: none;
+      }
+      body.kiosk #kiosk-exit {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 12px 20px;
+      }
+      body.kiosk ul {
+        box-shadow: 0 8px 32px #17324d18;
+      }
+      body.kiosk li {
+        gap: 20px;
+        padding: 22px 26px;
+        font-size: clamp(1.25rem, 3vw, 2rem);
+      }
+      body.kiosk li input {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+      }
+      body.kiosk li small {
+        font-size: 1rem;
+      }
+      @media (max-width: 600px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <h1 id="day"></h1>
+        <p id="status"></p>
+        <p id="note" role="status"></p>
+        <button id="exp">Export backup</button>
+        <button id="imp">Import backup</button
+        ><input id="file" type="file" accept=".json" hidden />
+        <button id="kiosk-enter" type="button">Kiosk mode</button>
+        <button id="kiosk-exit" type="button">Exit kiosk mode</button>
+      </header>
+      <nav id="nav"></nav>
+      <main>
+        <form id="form">
+          <input
+            id="title"
+            placeholder="What needs doing?"
+            aria-label="Task"
+            required
+          />
+          <input id="due" type="date" aria-label="Due date" />
+          <select id="pri" aria-label="Priority">
+            <option>Normal</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+          <button class="add">Add task</button>
+        </form>
+        <ul id="list"></ul>
+      </main>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const iso = (d) =>
+        new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const today = iso(new Date());
+      let view = "Today";
+      let kiosk = false;
+      const KEY = "myday-tasks";
+      const valid = (a) =>
+        Array.isArray(a) &&
+        a.every((x) => x && typeof x.t === "string" && typeof x.d === "string");
+      const note = (m) => ($("note").textContent = m);
+      let tasks = [],
+        canSave = true;
+      function load() {
+        try {
+          const a = JSON.parse(localStorage.getItem(KEY) || "[]");
+          if (!valid(a)) throw 0;
+          tasks = a;
+        } catch (e) {
+          canSave = false;
+          note(
+            "Saved tasks could not be read, so new changes will not be saved.",
+          );
+        }
+      }
+      function save() {
+        if (!canSave) return;
+        try {
+          localStorage.setItem(KEY, JSON.stringify(tasks));
+        } catch (e) {
+          note("This browser is not saving. Export a backup before you close.");
+        }
+      }
+      load();
+      const views = {
+        Today: (x) =>
+          x.d === today || (x.d < today && (!x.done || x.doneOn === today)),
+        Upcoming: (x) => !x.done && x.d > today,
+        All: (x) => !x.done,
+        Done: (x) => x.done,
+      };
+      function el(tag, props) {
+        return Object.assign(document.createElement(tag), props);
+      }
+      function render() {
+        save();
+        document.body.classList.toggle("kiosk", kiosk);
+        $("kiosk-enter").hidden = kiosk;
+        $("nav").replaceChildren(
+          ...Object.keys(views).map((n) => {
+            const b = el("button", {
+              textContent:
+                n +
+                " (" +
+                tasks.filter(views[n]).filter((x) => n === "Done" || !x.done)
+                  .length +
+                ")",
+              onclick: () => {
+                view = n;
+                render();
+              },
+            });
+            b.setAttribute("aria-pressed", n === view);
+            return b;
+          }),
+        );
+        const rows = tasks.filter(views[view]).map((x) => {
+          const li = el("li", { className: x.done ? "done" : "" });
+          li.append(
+            el("input", {
+              type: "checkbox",
+              checked: !!x.done,
+              ariaLabel: "Done: " + x.t,
+              onchange: () => {
+                x.done = !x.done;
+                x.doneOn = today;
+                render();
+              },
+            }),
+            el("span", { textContent: x.t }),
+            el("small", {
+              textContent:
+                x.d < today && !x.done
+                  ? "Overdue"
+                  : x.d === today
+                    ? "Today"
+                    : x.d,
+            }),
+            el("small", { textContent: x.p, className: x.p }),
+            el("button", {
+              textContent: "Delete",
+              onclick: () => {
+                tasks = tasks.filter((y) => y !== x);
+                render();
+              },
+            }),
+          );
+          return li;
+        });
+        $("list").replaceChildren(
+          ...(rows.length
+            ? rows
+            : [el("li", { textContent: "Nothing here. Add a task above." })]),
+        );
+        const due = tasks.filter((x) => x.d <= today);
+        $("status").textContent =
+          due.filter((x) => x.done).length +
+          " of " +
+          due.length +
+          " tasks due by today are done";
+      }
+      async function setKiosk(enabled) {
+        kiosk = enabled;
+        if (enabled && document.documentElement.requestFullscreen) {
+          try {
+            await document.documentElement.requestFullscreen();
+          } catch (e) {
+            note(
+              "Kiosk mode is on. Full screen was unavailable in this browser.",
+            );
+          }
+        } else if (!enabled && document.fullscreenElement) {
+          try {
+            await document.exitFullscreen();
+          } catch (e) {}
+        }
+        render();
+      }
+      $("kiosk-enter").onclick = () => setKiosk(true);
+      $("kiosk-exit").onclick = () => setKiosk(false);
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && kiosk) {
+          kiosk = false;
+          render();
+        }
+      });
+      $("day").textContent = new Date().toLocaleDateString("en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      $("due").value = today;
+      $("form").onsubmit = (e) => {
+        e.preventDefault();
+        const t = $("title").value.trim();
+        if (!t) return;
+        tasks.push({ t, d: $("due").value || today, p: $("pri").value });
+        $("title").value = "";
+        render();
+      };
+      $("exp").onclick = () => {
+        const a = el("a", {
+          href: URL.createObjectURL(
+            new Blob([JSON.stringify(tasks)], { type: "application/json" }),
+          ),
+          download: "my-day-backup-" + today + ".json",
+        });
+        a.click();
+      };
+      $("imp").onclick = () => $("file").click();
+      $("file").onchange = async () => {
+        try {
+          const a = JSON.parse(await $("file").files[0].text());
+          if (!valid(a)) throw 0;
+          if (confirm("Replace your current tasks with this backup?")) {
+            tasks = a;
+            canSave = true;
+            note("Backup imported.");
+            render();
+          }
+        } catch (e) {
+          note("That file is not a My Day backup.");
+        }
+        $("file").value = "";
+      };
+      window.addEventListener("storage", () => {
+        load();
+        render();
+      });
+      setInterval(() => {
+        if (canSave && iso(new Date()) !== today) location.reload();
+      }, 60000);
+      render();
+    </script>
+  </body>
+</html>
