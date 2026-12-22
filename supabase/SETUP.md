@@ -2,7 +2,7 @@
 
 1. Create a Supabase project.
 2. In the SQL Editor, run `schema.sql`.
-3. In Authentication settings, enable the Email provider. Set the Site URL to the deployed site and add the local and deployed app URLs to the redirect allow list.
+3. In Authentication settings, enable the Email provider. Set the Site URL to the deployed site and URLs to the redirect allow list.add the local and deployed app 
 4. Copy the project URL and its **publishable** key into `supabase-config.js`.
 5. Deploy the site. Open it, enter your email, and follow the sign-in link.
 
