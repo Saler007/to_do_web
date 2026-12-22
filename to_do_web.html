@@ -3,29 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>My Day</title>
+    <title>ToDoer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Mulish:wght@600;700&family=Spline+Sans+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
         color-scheme: light;
-        --bg: #e9eef2;
-        --card: #fff;
-        --ink: #17324d;
-        --soft: #5b6f82;
-        --line: #d3dde5;
-        --mark: #ffe45c;
-        --high: #c2334d;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          color-scheme: dark;
-          --bg: #101a24;
-          --card: #192734;
-          --ink: #e6eef5;
-          --soft: #9db0c0;
-          --line: #2d4052;
-          --mark: #6b5c00;
-          --high: #ff8296;
-        }
+        --bg: #fbf9f8;
+        --card: #ffffff;
+        --column: #f0edec;
+        --ink: #1b1c1b;
+        --soft: #5f6362;
+        --line: #c3c7c6;
+        --accent: #333e3c;
+        --on-accent: #ffffff;
+        --selected: #f0edec;
+        --surface-hover: #f6f3f2;
+        --column-hover: #eae8e7;
+        --outline: #737877;
+        --shadow: none;
       }
       * {
         box-sizing: border-box;
@@ -35,36 +35,98 @@
         background: var(--bg);
         color: var(--ink);
         font:
-          16px/1.5 "Segoe UI",
+          14px/20px "Instrument Sans",
           system-ui,
           sans-serif;
       }
       .app {
-        max-width: 860px;
-        margin: auto;
-        padding: 32px 16px;
+        min-height: 100vh;
         display: grid;
-        grid-template-columns: 170px 1fr;
-        gap: 24px;
+        grid-template-columns: 192px minmax(0, 1fr);
       }
       h1 {
         font:
-          700 2.4rem/1.1 Bahnschrift,
-          "Segoe UI",
+          600 20px/28px "Mulish",
           sans-serif;
+        letter-spacing: -0.1px;
         margin: 0;
       }
       header {
-        grid-column: 1/-1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 16px;
       }
-      header p {
-        margin: 4px 0;
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 460px;
+        padding: 14px 12px 12px;
+        background: var(--card);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 7px 0;
+        min-height: 22px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font: 600 16px/24px "Mulish", sans-serif;
+      }
+      .brand-mark {
+        width: 11px;
+        height: 11px;
+        display: inline-block;
+        position: relative;
+      }
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        width: 4px;
+        height: 2px;
+        border-left: 1.5px solid var(--accent);
+        border-bottom: 1.5px solid var(--accent);
+        transform: rotate(-45deg);
+        left: 2px;
+        top: 3px;
+      }
+      .daily-label {
         color: var(--soft);
+        font: 500 12px/16px "Instrument Sans", sans-serif;
+        letter-spacing: 0.2px;
       }
       nav {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
+      }
+      .header-search {
+        position: relative;
+        width: 180px;
+      }
+      .header-search span {
+        position: absolute;
+        left: 10px;
+        top: 7px;
+        color: var(--soft);
+        font-size: 15px;
+        pointer-events: none;
+      }
+      .header-search img {
+        width: 15px;
+        height: 15px;
+        display: block;
+        object-fit: contain;
       }
       button,
       input,
@@ -72,354 +134,1271 @@
         font: inherit;
         color: inherit;
         border: 1px solid var(--line);
-        border-radius: 6px;
-        padding: 8px 10px;
+        border-radius: 8px;
+        padding: 7px 9px;
         background: var(--card);
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--outline);
+        outline-offset: 2px;
       }
       button {
         cursor: pointer;
+      }
+      button:hover {
+        background: var(--surface-hover);
+      }
+      #search {
+        width: 100%;
+        height: 30px;
+        padding: 5px 8px 5px 27px;
+        background: var(--surface-hover);
+        font-size: 14px;
       }
       nav button {
         text-align: left;
         border-color: transparent;
         background: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 28px;
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      nav button:hover {
+        background: var(--surface-hover);
       }
       nav button[aria-pressed="true"] {
-        background: var(--mark);
+        background: var(--selected);
         font-weight: 600;
       }
-      form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 16px;
+      nav button small {
+        color: var(--soft);
+        font: 500 12px/16px "Spline Sans Mono", monospace;
       }
-      #title {
-        flex: 1 1 200px;
-      }
-      .add {
-        background: var(--ink);
-        color: var(--card);
-      }
-      ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        background: var(--card);
-        border-radius: 10px;
-      }
-      li {
+      .nav-label {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--line);
+        gap: 8px;
       }
-      li:last-child {
+      .nav-icon {
+        width: 16px;
+        height: 16px;
+        color: var(--soft);
+        text-align: center;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 16px;
+      }
+      .nav-icon img {
+        width: 16px;
+        height: 16px;
+        display: block;
+        object-fit: contain;
+      }
+      .new-list-icon,
+      .clear-completed-icon,
+      .important-icon {
+        width: 16px;
+        height: 16px;
+        display: inline-block;
+        object-fit: contain;
+        vertical-align: middle;
+      }
+      #new-list {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .sidebar-divider {
+        height: 1px;
+        background: var(--line);
+        margin: 2px 0 0;
+      }
+      .list-nav {
+        overflow: auto;
+      }
+      .sidebar-bottom {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+      }
+      .sidebar-bottom button {
         border: 0;
-      }
-      li input {
-        width: 20px;
-        height: 20px;
-        accent-color: var(--ink);
-      }
-      li span {
-        flex: 1;
-        overflow-wrap: anywhere;
-      }
-      li small {
+        background: transparent;
         color: var(--soft);
+        padding: 7px 8px;
+        font-size: 12px;
       }
-      li .High {
-        color: var(--high);
-        font-weight: 600;
+      .sidebar-tools {
+        display: flex;
+        gap: 5px;
+        height: 0;
+        margin-top: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.15s ease;
       }
-      li.done span {
-        text-decoration: line-through;
+      .sidebar-bottom:hover .sidebar-tools,
+      .sidebar-tools:focus-within {
+        height: auto;
+        margin-top: 5px;
+        opacity: 1;
+      }
+      .sidebar-tools button {
         color: var(--soft);
+        font-size: 11px;
+        padding: 4px 6px;
       }
-      li button {
-        border: 0;
+      .workspace {
+        min-width: 0;
+        padding: 24px;
+      }
+      .header-main p {
+        margin: 3px 0 0;
         color: var(--soft);
+        font-size: 14px;
       }
+      .header-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #note {
+        min-height: 0;
+        color: var(--soft);
+        font-size: 12px;
+      }
+      #note:not(:empty) {
+        margin-top: 5px;
+      }
+      #kiosk-enter,
       #kiosk-exit {
         display: none;
       }
-      body.kiosk {
-        min-height: 100vh;
+      main {
+        min-width: 0;
       }
-      body.kiosk .app {
-        max-width: 1100px;
-        min-height: 100vh;
-        grid-template-columns: 1fr;
-        align-content: start;
-        gap: 28px;
-        padding: clamp(24px, 6vw, 72px);
+      #clear-completed {
+        background: var(--card);
+        padding: 6px 12px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
-      body.kiosk header {
-        text-align: center;
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+        align-items: start;
+        gap: 18px;
+        max-width: 1040px;
       }
-      body.kiosk h1 {
-        font-size: clamp(3rem, 9vw, 6rem);
+      .column {
+        min-width: 0;
+        padding: 11px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--column);
+        transition: border-color 150ms ease-out, background-color 150ms ease-out;
       }
-      body.kiosk header p {
-        font-size: 1.25rem;
+      .column.drag-over {
+        border-color: var(--outline);
+        background: var(--column-hover);
       }
-      body.kiosk #note,
-      body.kiosk #exp,
-      body.kiosk #imp,
-      body.kiosk nav,
-      body.kiosk form,
-      body.kiosk li button {
+      .column-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 0 2px 8px;
+        font-weight: 600;
+        font: 600 16px/24px "Mulish", sans-serif;
+      }
+      .column-heading small {
+        color: var(--soft);
+        font: 500 12px/16px "Spline Sans Mono", monospace;
+      }
+      .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .task-card {
+        min-height: 48px;
+        padding: 8px 9px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .task-card:hover {
+        border-color: var(--outline);
+      }
+      .task-check {
+        flex: 0 0 16px;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1.5px solid var(--outline);
+        border-radius: 50%;
+        padding: 0;
+        cursor: pointer;
+      }
+      .task-check:checked {
+        border-color: var(--accent);
+        background: var(--accent) url("assets/complete_icon.png") center / 12px 12px no-repeat;
+      }
+      .task-check:checked::after {
+        content: none;
+      }
+      .task-title {
+        min-width: 0;
+        flex: 1;
+        font: 400 14px/20px "Instrument Sans", sans-serif;
+        overflow-wrap: anywhere;
+      }
+      .task-card.done .task-title {
+        color: var(--soft);
+        text-decoration: line-through;
+      }
+      .task-controls {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        margin-left: auto;
+      }
+      .task-control {
+        border: 0;
+        background: transparent;
+        color: var(--soft);
+        padding: 2px 4px;
+        font-size: 11px;
+        opacity: 0;
+      }
+      .task-card:hover .task-control,
+      .task-control:focus-visible {
+        opacity: 1;
+      }
+      .task-control:hover {
+        background: var(--surface-hover);
+      }
+      .task-card.done .task-check {
+        background: var(--accent) url("assets/complete_icon.png") center / 12px 12px no-repeat;
+      }
+      .task-card.done .task-check::after {
+        content: none;
+      }
+      .task-progress {
+        flex: 0 0 calc(100% - 24px);
+        margin-left: 24px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 1px;
+      }
+      .task-progress-label,
+      .task-progress-value {
+        color: var(--soft);
+        font-size: 11px;
+        line-height: 16px;
+      }
+      .task-progress-value {
+        text-align: right;
+        font-family: "Spline Sans Mono", monospace;
+      }
+      .task-progress-meter {
+        grid-column: 1 / -1;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .task-progress-meter span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--accent);
+        transition: width 150ms ease-out;
+      }
+      .task-progress-slider {
+        width: 100%;
+        height: 20px;
+        margin: 0;
+        padding: 0;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+      .task-progress-slider::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(
+          to right,
+          var(--accent) 0%,
+          var(--accent) var(--progress, 0%),
+          var(--line) var(--progress, 0%),
+          var(--line) 100%
+        );
+      }
+      .task-progress-slider::-moz-range-track {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+      .task-progress-slider::-moz-range-progress {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+      .task-progress-slider::-webkit-slider-thumb {
+        width: 12px;
+        height: 12px;
+        margin-top: -4px;
+        appearance: none;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        background: var(--card);
+      }
+      .task-progress-slider::-moz-range-thumb {
+        width: 8px;
+        height: 8px;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        background: var(--card);
+      }
+      .add-form {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .add-form input {
+        min-width: 0;
+        flex: 1;
+        height: 29px;
+        padding: 5px 8px;
+        font: 500 12px/16px "Instrument Sans", sans-serif;
+      }
+      .add-form button,
+      .primary-btn {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+        font-weight: 600;
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+      .add-form button:hover,
+      .primary-btn:hover {
+        background: var(--accent);
+      }
+      .edit-form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 6px;
+      }
+      .edit-form input,
+      .edit-form select {
+        width: 100%;
+        padding: 5px 7px;
+        font: 500 12px/16px "Instrument Sans", sans-serif;
+      }
+      .edit-progress {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 2px;
+      }
+      .edit-progress[hidden] {
         display: none;
       }
-      body.kiosk #kiosk-exit {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 12px 20px;
+      .edit-progress .task-progress-slider {
+        grid-column: 1 / -1;
+        padding: 0;
+        border: 0;
+        font: inherit;
       }
-      body.kiosk ul {
-        box-shadow: 0 8px 32px #17324d18;
+      .edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 5px;
       }
-      body.kiosk li {
-        gap: 20px;
-        padding: 22px 26px;
-        font-size: clamp(1.25rem, 3vw, 2rem);
+      .edit-actions button {
+        padding: 4px 7px;
+        font: 500 12px/16px "Instrument Sans", sans-serif;
       }
-      body.kiosk li input {
-        flex: 0 0 30px;
-        width: 30px;
-        height: 30px;
+      .empty-column {
+        color: var(--soft);
+        padding: 8px 3px;
+        font: 400 12px/16px "Instrument Sans", sans-serif;
       }
-      body.kiosk li small {
-        font-size: 1rem;
+      .important {
+        color: var(--soft);
       }
-      @media (max-width: 600px) {
+      .notice {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-size: 12px;
+        box-shadow: 0 4px 16px #0002;
+        z-index: 3;
+      }
+      .notice:empty {
+        display: none;
+      }
+      @media (max-width: 640px) {
         .app {
           grid-template-columns: 1fr;
         }
-        nav {
+        .sidebar {
+          position: static;
+          height: auto;
+          min-height: 0;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 12px;
+        }
+        .brand-row {
+          padding-bottom: 2px;
+        }
+        nav,
+        .list-nav {
           flex-direction: row;
           flex-wrap: wrap;
+          overflow: visible;
+        }
+        nav button {
+          flex: 1 1 125px;
+        }
+        .sidebar-divider {
+          margin-top: 0;
+        }
+        .sidebar-bottom {
+          margin-top: 0;
+          border-top: 0;
+          padding-top: 0;
+        }
+        .sidebar-tools {
+          display: none;
+        }
+        .workspace {
+          padding: 20px 14px;
+        }
+        header {
+          margin-bottom: 18px;
+        }
+        .board {
+          grid-template-columns: repeat(3, minmax(230px, 1fr));
+          overflow-x: auto;
+          padding-bottom: 10px;
+        }
+        .task-control {
+          opacity: 1;
+        }
+      }
+      @media (min-width: 641px) and (max-width: 850px) {
+        .board {
+          grid-template-columns: repeat(2, minmax(190px, 1fr));
         }
       }
     </style>
   </head>
   <body>
     <div class="app">
-      <header>
-        <h1 id="day"></h1>
-        <p id="status"></p>
-        <p id="note" role="status"></p>
-        <button id="exp">Export backup</button>
-        <button id="imp">Import backup</button
-        ><input id="file" type="file" accept=".json" hidden />
-        <button id="kiosk-enter" type="button">Kiosk mode</button>
-        <button id="kiosk-exit" type="button">Exit kiosk mode</button>
-      </header>
-      <nav id="nav"></nav>
-      <main>
-        <form id="form">
-          <input
-            id="title"
-            placeholder="What needs doing?"
-            aria-label="Task"
-            required
-          />
-          <input id="due" type="date" aria-label="Due date" />
-          <select id="pri" aria-label="Priority">
-            <option>Normal</option>
-            <option>High</option>
-            <option>Low</option>
-          </select>
-          <button class="add">Add task</button>
-        </form>
-        <ul id="list"></ul>
+      <aside class="sidebar">
+        <div class="brand-row">
+          <div class="brand"> <img class="brand-mark" src="assets/check_icon.png" alt="Check">
+          </span>To Doer</div>
+          <span class="daily-label">Daily</span>
+        </div>
+        <nav id="nav" aria-label="Task views"></nav>
+        <div class="sidebar-divider" aria-hidden="true"></div>
+        <nav id="list-nav" class="list-nav" aria-label="Your lists"></nav>
+        <div class="sidebar-bottom">
+          <button id="new-list" type="button"><img class="new-list-icon" src="assets/newlist_icon.png" alt="" />New list</button>
+          <div class="sidebar-tools">
+            <button id="exp" type="button">Export backup</button>
+            <button id="imp" type="button">Import backup</button>
+            <input id="file" type="file" accept=".json" hidden />
+          </div>
+        </div>
+      </aside>
+      <main class="workspace">
+        <header>
+          <div class="header-main">
+            <h1 id="day">Work</h1>
+            <p id="status"></p>
+            <p id="note" role="status" aria-live="polite"></p>
+          </div>
+          <div class="header-actions">
+            <label class="header-search">
+              <span aria-hidden="true"><img src="assets/search_icon.png" alt="" /></span>
+              <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks" />
+            </label>
+            <button id="clear-completed" type="button"><img class="clear-completed-icon" src="assets/complete_icon.png" alt="" />Clear completed</button>
+          </div>
+        </header>
+        <div id="board" class="board" aria-label="Task board"></div>
       </main>
     </div>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
     <script>
       const $ = (id) => document.getElementById(id);
-      const iso = (d) =>
-        new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      const iso = (date) =>
+        new Date(date - date.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 10);
       const today = iso(new Date());
-      let view = "Today";
-      let kiosk = false;
       const KEY = "myday-tasks";
-      const valid = (a) =>
-        Array.isArray(a) &&
-        a.every((x) => x && typeof x.t === "string" && typeof x.d === "string");
-      const note = (m) => ($("note").textContent = m);
-      let tasks = [],
-        canSave = true;
+      const LIST_KEY = "myday-lists";
+      const STAGES = [
+        { id: "todo", title: "To-do" },
+        { id: "doing", title: "Doing" },
+        { id: "done", title: "Done" },
+      ];
+      const DEFAULT_LISTS = [
+        { id: "work", name: "Work" },
+        { id: "home", name: "Home" },
+        { id: "reading", name: "Reading" },
+      ];
+      const SYSTEM_VIEWS = [
+        { id: "today", title: "My Day", icon: "assets/myday_icon.png" },
+        { id: "important", title: "Important", icon: "assets/important_icon.png" },
+        { id: "planned", title: "Planned", icon: "assets/plan_icon.png" },
+        { id: "tasks", title: "Tasks", icon: "assets/task_icon.png" },
+      ];
+      const PRIORITIES = ["High", "Normal", "Low"];
+      let tasks = [];
+      let lists = DEFAULT_LISTS.map((list) => ({ ...list }));
+      let activeView = "list:work";
+      let activeListId = "work";
+      let searchQuery = "";
+      let editingId = null;
+      let canSave = true;
+      let noticeTimer;
+
+      const makeId = () =>
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : "t-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const validTasks = (items) =>
+        Array.isArray(items) &&
+        items.every(
+          (item) =>
+            item &&
+            typeof item.t === "string" &&
+            (typeof item.d === "string" || item.d === undefined),
+        );
+      const validLists = (items) =>
+        Array.isArray(items) &&
+        items.every(
+          (item) =>
+            item &&
+            typeof item.id === "string" &&
+            typeof item.name === "string" &&
+            item.name.trim(),
+        );
+      const note = (message) => {
+        $("note").textContent = message;
+        $("notice").textContent = message;
+        clearTimeout(noticeTimer);
+        if (message) {
+          noticeTimer = setTimeout(() => {
+            $("notice").textContent = "";
+          }, 2600);
+        }
+      };
+      const el = (tag, props = {}, children = []) => {
+        const node = document.createElement(tag);
+        Object.entries(props).forEach(([key, value]) => {
+          if (key === "ariaLabel") {
+            node.setAttribute("aria-label", value);
+          } else if (key.startsWith("aria-") || key.startsWith("data-")) {
+            node.setAttribute(key, value);
+          } else {
+            node[key] = value;
+          }
+        });
+        if (children.length) node.append(...children);
+        return node;
+      };
+
+      function normalizeTask(item) {
+        const stage = STAGES.some((column) => column.id === item.stage)
+          ? item.stage
+          : item.done
+            ? "done"
+            : "todo";
+        const listId = item.listId || item.l;
+        const task = {
+          id: typeof item.id === "string" && item.id ? item.id : makeId(),
+          t: item.t.trim(),
+          d:
+            item.d === ""
+              ? ""
+              : /^\d{4}-\d{2}-\d{2}$/.test(item.d || "")
+                ? item.d
+                : today,
+          p: PRIORITIES.includes(item.p) ? item.p : "Normal",
+          done: stage === "done",
+          stage,
+          progress:
+            Number.isFinite(item.progress)
+              ? Math.max(0, Math.min(100, Math.round(item.progress)))
+              : 0,
+          listId:
+            typeof listId === "string" && listId ? listId : "work",
+          important: Boolean(item.important),
+        };
+        if (task.done && typeof item.doneOn === "string") {
+          task.doneOn = item.doneOn;
+        }
+        return task;
+      }
+
+      function starterTasks() {
+        const work = [
+          ["Send report to Fran before noon", "todo", 0, false],
+          ["Create brief for the autumn release", "todo", 0, true],
+          ["Finish presentation outline", "todo", 2, false],
+          ["Prepare vision workshop notes", "todo", -1, false],
+          ["Review accessibility audit checklist", "doing", 0, false],
+          ["Refine typography spacing tokens", "doing", 2, false],
+          ["Share quiet focus guidelines with team", "doing", 4, true],
+          ["Schedule time with product lead", "done", 0, false],
+          ["Archive completed sprint notes", "done", 0, false],
+        ].map(([t, stage, offset, important]) => ({
+          id: makeId(),
+          t,
+          d: offset === -1 ? "" : addDays(today, offset),
+          p: "Normal",
+          stage,
+          done: stage === "done",
+          progress: 0,
+          doneOn: stage === "done" ? today : undefined,
+          listId: "work",
+          important,
+        }));
+        const home = [
+          "Plan a relaxed weekend",
+          "Pick up a few groceries",
+          "Book a dentist appointment",
+        ].map((t) => seedTask(t, "home", "todo"));
+        const reading = [
+          seedTask("Read the design systems article", "reading", "todo"),
+          seedTask("Finish current book", "reading", "doing"),
+        ];
+        [...home, ...reading].forEach((task) => {
+          task.d = "";
+        });
+        return [...work, ...home, ...reading];
+      }
+
+      function seedTask(title, listId, stage) {
+        return {
+          id: makeId(),
+          t: title,
+          d: today,
+          p: "Normal",
+          stage,
+          done: stage === "done",
+          progress: 0,
+          listId,
+          important: false,
+        };
+      }
+
+      function addDays(date, days) {
+        const [year, month, day] = date.split("-").map(Number);
+        const value = new Date(year, month - 1, day + days);
+        return iso(value);
+      }
+
       function load() {
         try {
-          const a = JSON.parse(localStorage.getItem(KEY) || "[]");
-          if (!valid(a)) throw 0;
-          tasks = a;
-        } catch (e) {
+          const storedTasks = localStorage.getItem(KEY);
+          if (storedTasks === null) {
+            tasks = starterTasks();
+          } else {
+            const parsedTasks = JSON.parse(storedTasks);
+            if (!validTasks(parsedTasks)) throw new Error("Invalid task data");
+            tasks = parsedTasks.map(normalizeTask).filter((task) => task.t);
+          }
+          const storedLists = localStorage.getItem(LIST_KEY);
+          if (storedLists !== null) {
+            const parsedLists = JSON.parse(storedLists);
+            if (!validLists(parsedLists)) throw new Error("Invalid list data");
+            lists = parsedLists.map((list) => ({
+              id: list.id,
+              name: list.name.trim(),
+            }));
+          }
+          if (!lists.length) lists = DEFAULT_LISTS.map((list) => ({ ...list }));
+          tasks.forEach((task) => {
+            if (!lists.some((list) => list.id === task.listId)) {
+              task.listId = lists[0].id;
+            }
+          });
+        } catch (error) {
           canSave = false;
-          note(
-            "Saved tasks could not be read, so new changes will not be saved.",
-          );
+          note("Saved tasks could not be read. Changes will not be saved.");
         }
       }
+
       function save() {
         if (!canSave) return;
         try {
           localStorage.setItem(KEY, JSON.stringify(tasks));
-        } catch (e) {
-          note("This browser is not saving. Export a backup before you close.");
+          localStorage.setItem(LIST_KEY, JSON.stringify(lists));
+        } catch (error) {
+          canSave = false;
+          note("This browser could not save changes. Export a backup.");
         }
       }
-      load();
-      const views = {
-        Today: (x) =>
-          x.d === today || (x.d < today && (!x.done || x.doneOn === today)),
-        Upcoming: (x) => !x.done && x.d > today,
-        All: (x) => !x.done,
-        Done: (x) => x.done,
-      };
-      function el(tag, props) {
-        return Object.assign(document.createElement(tag), props);
+
+      function taskMatchesView(task, viewId) {
+        if (viewId.indexOf("list:") === 0) {
+          return task.listId === viewId.slice(5);
+        }
+        if (viewId === "today") {
+          return (
+            Boolean(task.d) &&
+            task.d <= today &&
+            (!task.done || task.doneOn === today)
+          );
+        }
+        if (viewId === "important") return !task.done && task.important;
+        if (viewId === "planned") return !task.done && task.d > today;
+        if (viewId === "tasks") return !task.done;
+        return true;
       }
-      function render() {
-        save();
-        document.body.classList.toggle("kiosk", kiosk);
-        $("kiosk-enter").hidden = kiosk;
-        $("nav").replaceChildren(
-          ...Object.keys(views).map((n) => {
-            const b = el("button", {
-              textContent:
-                n +
-                " (" +
-                tasks.filter(views[n]).filter((x) => n === "Done" || !x.done)
-                  .length +
-                ")",
-              onclick: () => {
-                view = n;
-                render();
-              },
-            });
-            b.setAttribute("aria-pressed", n === view);
-            return b;
-          }),
+
+      function visibleTasks() {
+        const query = searchQuery.trim().toLowerCase();
+        return tasks.filter(
+          (task) =>
+            taskMatchesView(task, activeView) &&
+            (!query || task.t.toLowerCase().includes(query)),
         );
-        const rows = tasks.filter(views[view]).map((x) => {
-          const li = el("li", { className: x.done ? "done" : "" });
-          li.append(
+      }
+
+      function countForView(viewId) {
+        return tasks
+          .filter((task) => taskMatchesView(task, viewId))
+          .filter((task) => !task.done).length;
+      }
+
+      function selectedTitle() {
+        const systemView = SYSTEM_VIEWS.find((item) => item.id === activeView);
+        if (systemView) return systemView.title;
+        const list = lists.find((item) => "list:" + item.id === activeView);
+        return list ? list.name : "Tasks";
+      }
+
+      const LIST_ICONS = {
+        work: "assets/work_icon.png",
+        home: "assets/home_icon.png",
+        reading: "assets/reading_icon.png",
+      };
+
+      function renderNavItem(title, icon, count, id) {
+        const button = el(
+          "button",
+          {
+            type: "button",
+            onclick: () => {
+              activeView = id;
+              if (id.indexOf("list:") === 0) activeListId = id.slice(5);
+              editingId = null;
+              render();
+            },
+          },
+          [
+            el("span", { className: "nav-label" }, [
+              el("span", { className: "nav-icon" }, [
+                icon.endsWith(".png")
+                  ? el("img", { src: icon, alt: "" })
+                  : el("span", { textContent: icon }),
+              ]),
+              el("span", { textContent: title }),
+            ]),
+            el("small", { textContent: count }),
+          ],
+        );
+        button.setAttribute("aria-pressed", String(activeView === id));
+        return button;
+      }
+
+      function editTask(task) {
+        editingId = task.id;
+        render();
+        const input = document.querySelector(".edit-title");
+        if (input) input.focus();
+      }
+
+      function renderTask(task) {
+        if (editingId === task.id) {
+          const titleInput = el("input", {
+            className: "edit-title",
+            value: task.t,
+            required: true,
+            ariaLabel: "Task title",
+          });
+          const dueInput = el("input", {
+            type: "date",
+            value: task.d,
+            ariaLabel: "Due date",
+          });
+          const priority = el(
+            "select",
+            { ariaLabel: "Priority" },
+            PRIORITIES.map((item) =>
+              el("option", {
+                value: item,
+                textContent: item + " priority",
+                selected: item === task.p,
+              }),
+            ),
+          );
+          const stageSelect = el(
+            "select",
+            { ariaLabel: "Task stage" },
+            STAGES.map((stage) =>
+              el("option", {
+                value: stage.id,
+                textContent: stage.title,
+                selected: stage.id === task.stage,
+              }),
+            ),
+          );
+          const importantLabel = el("label", {}, [
             el("input", {
               type: "checkbox",
-              checked: !!x.done,
-              ariaLabel: "Done: " + x.t,
-              onchange: () => {
-                x.done = !x.done;
-                x.doneOn = today;
-                render();
-              },
+              checked: task.important,
             }),
-            el("span", { textContent: x.t }),
-            el("small", {
-              textContent:
-                x.d < today && !x.done
-                  ? "Overdue"
-                  : x.d === today
-                    ? "Today"
-                    : x.d,
-            }),
-            el("small", { textContent: x.p, className: x.p }),
-            el("button", {
-              textContent: "Delete",
-              onclick: () => {
-                tasks = tasks.filter((y) => y !== x);
-                render();
-              },
-            }),
+            document.createTextNode(" Important"),
+          ]);
+          let editedProgress = task.progress;
+          const progressValue = el("output", {
+            className: "task-progress-value",
+            textContent: editedProgress + "%",
+          });
+          const progressSlider = el("input", {
+            type: "range",
+            className: "task-progress-slider",
+            min: 0,
+            max: 100,
+            step: 1,
+            value: editedProgress,
+            ariaLabel: "Progress for " + task.t,
+            oninput: (event) => {
+              editedProgress = Number(event.target.value);
+              progressValue.textContent = editedProgress + "%";
+              event.target.style.setProperty("--progress", editedProgress + "%");
+            },
+          });
+          progressSlider.style.setProperty("--progress", editedProgress + "%");
+          const progressEditor = el(
+            "div",
+            { className: "edit-progress" },
+            [
+              el("span", {
+                className: "task-progress-label",
+                textContent: "Progress",
+              }),
+              progressValue,
+              progressSlider,
+            ],
           );
-          return li;
-        });
-        $("list").replaceChildren(
-          ...(rows.length
-            ? rows
-            : [el("li", { textContent: "Nothing here. Add a task above." })]),
-        );
-        const due = tasks.filter((x) => x.d <= today);
-        $("status").textContent =
-          due.filter((x) => x.done).length +
-          " of " +
-          due.length +
-          " tasks due by today are done";
-      }
-      async function setKiosk(enabled) {
-        kiosk = enabled;
-        if (enabled && document.documentElement.requestFullscreen) {
-          try {
-            await document.documentElement.requestFullscreen();
-          } catch (e) {
-            note(
-              "Kiosk mode is on. Full screen was unavailable in this browser.",
-            );
-          }
-        } else if (!enabled && document.fullscreenElement) {
-          try {
-            await document.exitFullscreen();
-          } catch (e) {}
+          progressEditor.hidden = stageSelect.value !== "doing";
+          stageSelect.addEventListener("change", () => {
+            progressEditor.hidden = stageSelect.value !== "doing";
+          });
+          const form = el(
+            "form",
+            {
+              className: "edit-form",
+              onsubmit: (event) => {
+                event.preventDefault();
+                if (!titleInput.value.trim()) return titleInput.focus();
+                task.t = titleInput.value.trim();
+                task.d = dueInput.value || today;
+                task.p = priority.value;
+                task.stage = stageSelect.value;
+                task.done = task.stage === "done";
+                if (task.stage === "doing") task.progress = editedProgress;
+                if (task.done) task.doneOn = today;
+                else delete task.doneOn;
+                task.important = importantLabel.querySelector("input").checked;
+                editingId = null;
+                render();
+              },
+            },
+            [
+              titleInput,
+              dueInput,
+              priority,
+              stageSelect,
+              progressEditor,
+              importantLabel,
+              el("div", { className: "edit-actions" }, [
+                el("button", {
+                  type: "button",
+                  textContent: "Cancel",
+                  onclick: () => {
+                    editingId = null;
+                    render();
+                  },
+                }),
+                el("button", {
+                  className: "primary-btn",
+                  type: "submit",
+                  textContent: "Save",
+                }),
+              ]),
+            ],
+          );
+          return el("article", { className: "task-card" }, [form]);
         }
-        render();
+
+        let progressDisplay = [];
+        if (task.stage === "doing") {
+          const progressMeter = el(
+            "div",
+            {
+              className: "task-progress-meter",
+              role: "progressbar",
+              ariaLabel: "Progress for " + task.t,
+              "aria-valuemin": 0,
+              "aria-valuemax": 100,
+              "aria-valuenow": task.progress,
+            },
+            [el("span")],
+          );
+          progressMeter.firstElementChild.style.width = task.progress + "%";
+          progressDisplay = [
+            el("div", { className: "task-progress" }, [
+              el("span", {
+                className: "task-progress-label",
+                textContent: "Progress",
+              }),
+              el("output", {
+                className: "task-progress-value",
+                textContent: task.progress + "%",
+              }),
+              progressMeter,
+            ]),
+          ];
+        }
+
+        const card = el(
+          "article",
+          {
+            className: "task-card" + (task.done ? " done" : ""),
+            draggable: true,
+            title: `${task.d || "No due date"} · ${task.p} priority`,
+            ondragstart: (event) => {
+              event.dataTransfer.setData("text/plain", task.id);
+              event.dataTransfer.effectAllowed = "move";
+            },
+          },
+          [
+            el("input", {
+              type: "checkbox",
+              className: "task-check",
+              checked: task.done,
+              ariaLabel: (task.done ? "Reopen: " : "Complete: ") + task.t,
+              onchange: () => {
+                task.done = !task.done;
+                if (task.done) task.doneOn = today;
+                else delete task.doneOn;
+                render();
+              },
+            }),
+            el("span", { className: "task-title", textContent: task.t }),
+            el("div", { className: "task-controls" }, [
+              el("button", {
+                type: "button",
+                className: "task-control important",
+                ariaLabel: (task.important ? "Unmark important: " : "Mark important: ") + task.t,
+                onclick: () => {
+                  task.important = !task.important;
+                  render();
+                },
+              }, [
+                el("img", {
+                  className: "important-icon",
+                  src: "assets/important_icon.png",
+                  alt: "",
+                }),
+              ]),
+              el("button", {
+                type: "button",
+                className: "task-control",
+                textContent: "Edit",
+                ariaLabel: "Edit: " + task.t,
+                onclick: () => editTask(task),
+              }),
+              el("button", {
+                type: "button",
+                className: "task-control",
+                textContent: "×",
+                ariaLabel: "Delete: " + task.t,
+                onclick: () => {
+                  tasks = tasks.filter((item) => item.id !== task.id);
+                  render();
+                },
+              }),
+            ]),
+            ...progressDisplay,
+          ],
+        );
+        return card;
       }
-      $("kiosk-enter").onclick = () => setKiosk(true);
-      $("kiosk-exit").onclick = () => setKiosk(false);
-      document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement && kiosk) {
-          kiosk = false;
+
+      function renderColumn(stage, allTasks) {
+        const columnTasks = allTasks.filter((task) => task.stage === stage.id);
+        const list = el(
+          "div",
+          { className: "task-list", "data-stage": stage.id },
+          columnTasks.map(renderTask),
+        );
+        const column = el(
+          "section",
+          {
+            className: "column",
+            "aria-label": stage.title,
+            ondragover: (event) => {
+              event.preventDefault();
+              column.classList.add("drag-over");
+            },
+            ondragleave: (event) => {
+              if (!column.contains(event.relatedTarget)) {
+                column.classList.remove("drag-over");
+              }
+            },
+            ondrop: (event) => {
+              event.preventDefault();
+              column.classList.remove("drag-over");
+              const task = tasks.find(
+                (item) => item.id === event.dataTransfer.getData("text/plain"),
+              );
+              if (!task || task.stage === stage.id) return;
+              task.stage = stage.id;
+              task.done = stage.id === "done";
+              if (task.done) task.doneOn = today;
+              else delete task.doneOn;
+              render();
+            },
+          },
+          [
+            el("h2", { className: "column-heading" }, [
+              el("span", { textContent: stage.title }),
+              el("small", { textContent: columnTasks.length }),
+            ]),
+            list,
+          ],
+        );
+        if (columnTasks.length === 0) {
+          list.append(el("div", { className: "empty-column", textContent: "No tasks" }));
+        }
+        const addForm = el(
+          "form",
+          {
+            className: "add-form",
+            onsubmit: (event) => {
+              event.preventDefault();
+              const input = addForm.querySelector("input");
+              const title = input.value.trim();
+              if (!title) return;
+              tasks.push({
+                id: makeId(),
+                t: title,
+                d: activeView === "planned" ? addDays(today, 1) : today,
+                p: "Normal",
+                stage: stage.id,
+                done: stage.id === "done",
+                progress: 0,
+                listId: activeListId,
+                important: activeView === "important",
+                ...(stage.id === "done" ? { doneOn: today } : {}),
+              });
+              render();
+              const newInput = document.querySelector(
+                `[data-stage="${stage.id}"] + .add-form input`,
+              );
+              if (newInput) newInput.focus();
+            },
+          },
+          [
+            el("input", {
+              type: "text",
+              placeholder: "Add a task to " + stage.title,
+              ariaLabel: "Add a task to " + stage.title,
+              required: true,
+            }),
+            el("button", { type: "submit", textContent: "Add" }),
+          ],
+        );
+        column.append(addForm);
+        return column;
+      }
+
+      function render() {
+        save();
+        const shownTasks = visibleTasks();
+        const openCount = shownTasks.filter((task) => !task.done).length;
+        const doneCount = shownTasks.filter((task) => task.done).length;
+        const date = new Date();
+        const dateLabel =
+          String(date.getDate()).padStart(2, "0") +
+          "/" +
+          String(date.getMonth() + 1).padStart(2, "0") +
+          "/" +
+          date.getFullYear();
+        $("day").textContent =
+          activeView === "today"
+            ? `My Day - ${dateLabel}`
+            : selectedTitle();
+        $("status").textContent =
+          openCount + " open · " + doneCount + " completed";
+        $("nav").replaceChildren(
+          ...SYSTEM_VIEWS.map((item) =>
+            renderNavItem(item.title, item.icon, countForView(item.id), item.id),
+          ),
+        );
+        $("list-nav").replaceChildren(
+          ...lists.map((list) =>
+            renderNavItem(
+              list.name,
+              LIST_ICONS[list.id] || "assets/task_icon.png",
+              tasks.filter((task) => task.listId === list.id && !task.done).length,
+              "list:" + list.id,
+            ),
+          ),
+        );
+        $("clear-completed").hidden =
+          !activeView.startsWith("list:") || doneCount === 0;
+        $("board").replaceChildren(
+          ...STAGES.map((stage) => renderColumn(stage, shownTasks)),
+        );
+      }
+
+      $("search").addEventListener("input", (event) => {
+        searchQuery = event.target.value;
+        render();
+      });
+      $("search").addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          event.target.value = "";
+          searchQuery = "";
           render();
         }
       });
-      $("day").textContent = new Date().toLocaleDateString("en-GB", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      });
-      $("due").value = today;
-      $("form").onsubmit = (e) => {
-        e.preventDefault();
-        const t = $("title").value.trim();
-        if (!t) return;
-        tasks.push({ t, d: $("due").value || today, p: $("pri").value });
-        $("title").value = "";
+      $("new-list").onclick = () => {
+        const name = prompt("Name your new list");
+        if (!name || !name.trim()) return;
+        if (lists.some((list) => list.name.toLowerCase() === name.trim().toLowerCase())) {
+          note("A list with that name already exists.");
+          return;
+        }
+        const list = { id: "list-" + makeId(), name: name.trim() };
+        lists.push(list);
+        activeListId = list.id;
+        activeView = "list:" + list.id;
+        render();
+      };
+      $("clear-completed").onclick = () => {
+        const currentListId = activeView.slice(5);
+        if (!confirm("Remove all completed tasks from this list?")) return;
+        tasks = tasks.filter(
+          (task) => task.listId !== currentListId || !task.done,
+        );
+        note("Completed tasks cleared.");
         render();
       };
       $("exp").onclick = () => {
-        const a = el("a", {
-          href: URL.createObjectURL(
-            new Blob([JSON.stringify(tasks)], { type: "application/json" }),
-          ),
-          download: "my-day-backup-" + today + ".json",
+        const backup = { version: 2, tasks, lists };
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(backup, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        const link = el("a", {
+          href: url,
+          download: "stillwater-backup-" + today + ".json",
         });
-        a.click();
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       };
       $("imp").onclick = () => $("file").click();
       $("file").onchange = async () => {
+        const file = $("file").files[0];
+        if (!file) return;
         try {
-          const a = JSON.parse(await $("file").files[0].text());
-          if (!valid(a)) throw 0;
+          const backup = JSON.parse(await file.text());
+          const importedTasks = Array.isArray(backup) ? backup : backup.tasks;
+          const importedLists =
+            !Array.isArray(backup) && validLists(backup.lists)
+              ? backup.lists
+              : DEFAULT_LISTS;
+          if (!validTasks(importedTasks)) throw new Error("Invalid backup");
           if (confirm("Replace your current tasks with this backup?")) {
-            tasks = a;
+            lists = importedLists.map((list) => ({
+              id: list.id,
+              name: list.name.trim(),
+            }));
+            tasks = importedTasks.map(normalizeTask);
+            tasks.forEach((task) => {
+              if (!lists.some((list) => list.id === task.listId)) {
+                task.listId = lists[0].id;
+              }
+            });
             canSave = true;
+            activeListId = lists[0].id;
+            activeView = "list:" + activeListId;
             note("Backup imported.");
             render();
           }
-        } catch (e) {
-          note("That file is not a My Day backup.");
+        } catch (error) {
+          note("That file is not a valid task backup.");
         }
         $("file").value = "";
       };
       window.addEventListener("storage", () => {
+        canSave = true;
         load();
         render();
       });
-      setInterval(() => {
-        if (canSave && iso(new Date()) !== today) location.reload();
-      }, 60000);
+
+      load();
+      if (!lists.some((list) => list.id === activeListId)) {
+        activeListId = lists[0].id;
+        activeView = "list:" + activeListId;
+      }
       render();
     </script>
   </body>
