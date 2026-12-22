@@ -30,6 +30,9 @@
       * {
         box-sizing: border-box;
       }
+      [hidden] {
+        display: none !important;
+      }
       body {
         margin: 0;
         background: var(--bg);
@@ -43,6 +46,40 @@
         min-height: 100vh;
         display: grid;
         grid-template-columns: 192px minmax(0, 1fr);
+      }
+      .auth-panel {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .auth-card {
+        width: min(100%, 360px);
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+      }
+      .auth-card h1 {
+        margin-bottom: 8px;
+      }
+      .auth-card p {
+        color: var(--soft);
+      }
+      .auth-card form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .auth-card button {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+      #auth-message {
+        min-height: 20px;
+        margin-bottom: 0;
+        font-size: 13px;
       }
       h1 {
         font:
@@ -272,6 +309,15 @@
         display: flex;
         gap: 8px;
         align-items: center;
+      }
+      #account-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #account-email {
+        color: var(--soft);
+        font-size: 12px;
       }
       #note {
         min-height: 0;
@@ -627,7 +673,25 @@
     </style>
   </head>
   <body>
-    <div class="app">
+    <section id="auth-panel" class="auth-panel" hidden>
+      <div class="auth-card">
+        <h1>Sign in to sync tasks</h1>
+        <p>Enter your email and we’ll send you a secure sign-in link.</p>
+        <form id="sign-in-form">
+          <input
+            id="auth-email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            aria-label="Email address"
+            required
+          />
+          <button id="sign-in-button" type="submit">Send sign-in link</button>
+        </form>
+        <p id="auth-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <div id="app" class="app">
       <aside class="sidebar">
         <div class="brand-row">
           <div class="brand"> <img class="brand-mark" src="assets/check_icon.png" alt="Check">
@@ -654,6 +718,10 @@
             <p id="note" role="status" aria-live="polite"></p>
           </div>
           <div class="header-actions">
+            <div id="account-controls" hidden>
+              <span id="account-email"></span>
+              <button id="sign-out" type="button">Sign out</button>
+            </div>
             <label class="header-search">
               <span aria-hidden="true"><img src="assets/search_icon.png" alt="" /></span>
               <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks" />
@@ -665,6 +733,7 @@
       </main>
     </div>
     <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       const iso = (date) =>
@@ -674,6 +743,12 @@
       const today = iso(new Date());
       const KEY = "myday-tasks";
       const LIST_KEY = "myday-lists";
+      const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
+      const CLOUD_MIGRATION_KEY =
+        "myday-supabase-migrated:" + (SUPABASE_CONFIG.url || "unconfigured");
+      const cloudConfigured = Boolean(
+        SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey,
+      );
       const STAGES = [
         { id: "todo", title: "To-do" },
         { id: "doing", title: "Doing" },
@@ -699,6 +774,14 @@
       let editingId = null;
       let canSave = true;
       let noticeTimer;
+      let supabaseClient = null;
+      let cloudReady = false;
+      let cloudUserId = null;
+      let loadingUserId = null;
+      let cloudSessionVersion = 0;
+      let cloudSaveTimer;
+      let cloudWriteChain = Promise.resolve();
+      let legacyMigrationData = null;
 
       const makeId = () =>
         typeof crypto !== "undefined" && crypto.randomUUID
@@ -763,7 +846,7 @@
                 ? item.d
                 : today,
           p: PRIORITIES.includes(item.p) ? item.p : "Normal",
-          done: stage === "done",
+          done: Boolean(item.done) || stage === "done",
           stage,
           progress:
             Number.isFinite(item.progress)
@@ -869,6 +952,15 @@
       }
 
       function save() {
+        if (cloudReady) {
+          clearTimeout(cloudSaveTimer);
+          const userId = cloudUserId;
+          const snapshot = JSON.parse(JSON.stringify({ tasks, lists }));
+          cloudSaveTimer = setTimeout(() => {
+            queueCloudSave(userId, snapshot);
+          }, 350);
+          return;
+        }
         if (!canSave) return;
         try {
           localStorage.setItem(KEY, JSON.stringify(tasks));
@@ -876,6 +968,197 @@
         } catch (error) {
           canSave = false;
           note("This browser could not save changes. Export a backup.");
+        }
+      }
+
+      async function upsertCloudData(userId, data) {
+        const { error } = await supabaseClient.from("todo_data").upsert(
+          {
+            user_id: userId,
+            tasks: data.tasks,
+            lists: data.lists,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" },
+        );
+        if (error) throw error;
+      }
+
+      function queueCloudSave(userId, snapshot) {
+        const write = cloudWriteChain.then(async () => {
+          if (!cloudReady || cloudUserId !== userId) return;
+          await upsertCloudData(userId, snapshot);
+        });
+        cloudWriteChain = write.catch((error) => {
+          if (cloudUserId === userId) {
+            note("Cloud save failed: " + error.message);
+          }
+          console.error("Supabase save failed.", error);
+        });
+        return write;
+      }
+
+      function showAuthMessage(message) {
+        $("auth-message").textContent = message;
+      }
+
+      async function loadCloudSession(session) {
+        if (!session) {
+          cloudSessionVersion += 1;
+          cloudReady = false;
+          cloudUserId = null;
+          loadingUserId = null;
+          $("app").hidden = true;
+          $("account-controls").hidden = true;
+          $("auth-panel").hidden = false;
+          showAuthMessage("Sign in to load your cloud tasks.");
+          tasks = [];
+          lists = DEFAULT_LISTS.map((list) => ({ ...list }));
+          return;
+        }
+
+        const userId = session.user.id;
+        if (
+          cloudUserId === userId ||
+          loadingUserId === userId
+        ) {
+          return;
+        }
+
+        const sessionVersion = ++cloudSessionVersion;
+        loadingUserId = userId;
+        showAuthMessage("Loading your tasks…");
+        try {
+          const { data, error } = await supabaseClient
+            .from("todo_data")
+            .select("tasks, lists")
+            .eq("user_id", userId)
+            .maybeSingle();
+          if (error) throw error;
+          if (sessionVersion !== cloudSessionVersion) return;
+          if (data && (!validTasks(data.tasks) || !validLists(data.lists))) {
+            throw new Error("Your cloud task data has an invalid format.");
+          }
+
+          const migrationComplete =
+            localStorage.getItem(CLOUD_MIGRATION_KEY) === "true";
+          const cloudTasks = data ? data.tasks.map(normalizeTask) : [];
+          const cloudLists = data
+            ? data.lists.map((list) => ({
+                id: list.id,
+                name: list.name.trim(),
+              }))
+            : [];
+          if (!migrationComplete) {
+            const legacyTasks = legacyMigrationData
+              ? legacyMigrationData.tasks
+              : [];
+            const legacyLists = legacyMigrationData
+              ? legacyMigrationData.lists
+              : [];
+            const taskIds = new Set(cloudTasks.map((task) => task.id));
+            const listIds = new Set(cloudLists.map((list) => list.id));
+            tasks = [
+              ...cloudTasks,
+              ...legacyTasks
+                .map(normalizeTask)
+                .filter((task) => !taskIds.has(task.id)),
+            ];
+            lists = [
+              ...cloudLists,
+              ...legacyLists.filter((list) => !listIds.has(list.id)),
+            ];
+            if (!lists.length) {
+              lists = DEFAULT_LISTS.map((list) => ({ ...list }));
+            }
+            await upsertCloudData(userId, { tasks, lists });
+            localStorage.setItem(CLOUD_MIGRATION_KEY, "true");
+            note("Your browser tasks were imported into Supabase.");
+          } else {
+            tasks = cloudTasks;
+            lists = cloudLists.length
+              ? cloudLists
+              : DEFAULT_LISTS.map((list) => ({ ...list }));
+          }
+          if (sessionVersion !== cloudSessionVersion) return;
+
+          tasks.forEach((task) => {
+            if (!lists.some((list) => list.id === task.listId)) {
+              task.listId = lists[0].id;
+            }
+          });
+          if (!lists.some((list) => list.id === activeListId)) {
+            activeListId = lists[0].id;
+            activeView = "list:" + activeListId;
+          }
+          canSave = true;
+          cloudUserId = userId;
+          cloudReady = true;
+          loadingUserId = null;
+          $("auth-panel").hidden = true;
+          $("app").hidden = false;
+          $("account-controls").hidden = false;
+          $("account-email").textContent = session.user.email || "";
+          showAuthMessage("");
+          render();
+        } catch (error) {
+          if (sessionVersion !== cloudSessionVersion) return;
+          loadingUserId = null;
+          showAuthMessage("Could not load cloud tasks: " + error.message);
+          console.error("Supabase load failed.", error);
+        }
+      }
+
+      async function initializeStorage() {
+        load();
+        legacyMigrationData = {
+          tasks: JSON.parse(JSON.stringify(tasks)),
+          lists: JSON.parse(JSON.stringify(lists)),
+        };
+        if (!cloudConfigured) {
+          $("auth-panel").hidden = true;
+          $("app").hidden = false;
+          if (!lists.some((list) => list.id === activeListId)) {
+            activeListId = lists[0].id;
+            activeView = "list:" + activeListId;
+          }
+          render();
+          note("Supabase is not configured; tasks are saved in this browser.");
+          return;
+        }
+
+        $("app").hidden = true;
+        $("auth-panel").hidden = false;
+        showAuthMessage("Connecting to Supabase…");
+        try {
+          if (!window.supabase || !window.supabase.createClient) {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+              script.onload = resolve;
+              script.onerror = () =>
+                reject(new Error("Supabase could not load. Check your internet connection."));
+              document.head.append(script);
+            });
+          }
+          if (!window.supabase || !window.supabase.createClient) {
+            throw new Error("The Supabase client did not initialize.");
+          }
+          supabaseClient = window.supabase.createClient(
+            SUPABASE_CONFIG.url,
+            SUPABASE_CONFIG.publishableKey,
+          );
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (error) throw error;
+          supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === "SIGNED_OUT" || session) {
+              window.setTimeout(() => loadCloudSession(session), 0);
+            }
+          });
+          await loadCloudSession(data.session);
+        } catch (error) {
+          showAuthMessage("Could not connect to Supabase: " + error.message);
+          console.error("Supabase initialization failed.", error);
         }
       }
 
@@ -1388,18 +1671,60 @@
         }
         $("file").value = "";
       };
+      $("sign-in-form").onsubmit = async (event) => {
+        event.preventDefault();
+        if (!supabaseClient) {
+          showAuthMessage("Supabase is not connected. Check the project configuration and reload.");
+          return;
+        }
+        const button = $("sign-in-button");
+        button.disabled = true;
+        showAuthMessage("Sending your sign-in link…");
+        try {
+          const { error } = await supabaseClient.auth.signInWithOtp({
+            email: $("auth-email").value.trim(),
+            options: {
+              emailRedirectTo: window.location.origin + window.location.pathname,
+            },
+          });
+          if (error) throw error;
+          showAuthMessage("Check your email for the sign-in link.");
+        } catch (error) {
+          showAuthMessage("Could not send sign-in link: " + error.message);
+          console.error("Supabase sign-in failed.", error);
+        } finally {
+          button.disabled = false;
+        }
+      };
+      $("sign-out").onclick = async () => {
+        const button = $("sign-out");
+        button.disabled = true;
+        try {
+          if (cloudReady && cloudUserId) {
+            clearTimeout(cloudSaveTimer);
+            await queueCloudSave(
+              cloudUserId,
+              JSON.parse(JSON.stringify({ tasks, lists })),
+            );
+          }
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) throw error;
+          await loadCloudSession(null);
+        } catch (error) {
+          note("Could not sign out safely: " + error.message);
+          console.error("Supabase sign-out failed.", error);
+        } finally {
+          button.disabled = false;
+        }
+      };
       window.addEventListener("storage", () => {
+        if (cloudConfigured) return;
         canSave = true;
         load();
         render();
       });
 
-      load();
-      if (!lists.some((list) => list.id === activeListId)) {
-        activeListId = lists[0].id;
-        activeView = "list:" + activeListId;
-      }
-      render();
+      initializeStorage();
     </script>
   </body>
 </html>
