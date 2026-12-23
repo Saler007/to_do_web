@@ -3,7 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ToDoer</title>
+    <title>To Doer</title>
+    <link rel="icon" type="image/png" href="assets/check_icon.png" />
+    <link rel="apple-touch-icon" href="assets/check_icon.png" />
+    <script>
+      window.va =
+        window.va ||
+        function () {
+          (window.vaq = window.vaq || []).push(arguments);
+        };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -109,7 +119,9 @@
         border-radius: 0;
         background: transparent;
         color: var(--ink);
-        font: 600 18px/28px "Mulish", sans-serif;
+        font:
+          600 18px/28px "Mulish",
+          sans-serif;
         cursor: pointer;
       }
       .sidebar {
@@ -135,7 +147,9 @@
         display: flex;
         align-items: center;
         gap: 7px;
-        font: 600 16px/24px "Mulish", sans-serif;
+        font:
+          600 16px/24px "Mulish",
+          sans-serif;
       }
       .brand-mark {
         width: 11px;
@@ -156,7 +170,9 @@
       }
       .daily-label {
         color: var(--soft);
-        font: 500 12px/16px "Instrument Sans", sans-serif;
+        font:
+          500 12px/16px "Instrument Sans",
+          sans-serif;
         letter-spacing: 0.2px;
       }
       nav {
@@ -235,7 +251,9 @@
       }
       nav button small {
         color: var(--soft);
-        font: 500 12px/16px "Spline Sans Mono", monospace;
+        font:
+          500 12px/16px "Spline Sans Mono",
+          monospace;
       }
       .nav-label {
         display: flex;
@@ -372,7 +390,9 @@
         border: 1px solid var(--line);
         border-radius: 12px;
         background: var(--column);
-        transition: border-color 150ms ease-out, background-color 150ms ease-out;
+        transition:
+          border-color 150ms ease-out,
+          background-color 150ms ease-out;
       }
       .column.drag-over {
         border-color: var(--outline);
@@ -384,11 +404,15 @@
         align-items: center;
         margin: 0 2px 8px;
         font-weight: 600;
-        font: 600 16px/24px "Mulish", sans-serif;
+        font:
+          600 16px/24px "Mulish",
+          sans-serif;
       }
       .column-heading small {
         color: var(--soft);
-        font: 500 12px/16px "Spline Sans Mono", monospace;
+        font:
+          500 12px/16px "Spline Sans Mono",
+          monospace;
       }
       .task-list {
         display: flex;
@@ -423,7 +447,8 @@
       }
       .task-check:checked {
         border-color: var(--accent);
-        background: var(--accent) url("assets/complete_icon.png") center / 12px 12px no-repeat;
+        background: var(--accent) url("assets/complete_icon.png") center / 12px
+          12px no-repeat;
       }
       .task-check:checked::after {
         content: none;
@@ -431,7 +456,9 @@
       .task-title {
         min-width: 0;
         flex: 1;
-        font: 400 14px/20px "Instrument Sans", sans-serif;
+        font:
+          400 14px/20px "Instrument Sans",
+          sans-serif;
         overflow-wrap: anywhere;
       }
       .task-title-edit {
@@ -450,7 +477,9 @@
       .task-title-input {
         padding: 2px 4px;
         border-radius: 4px;
-        font: 400 14px/20px "Instrument Sans", sans-serif;
+        font:
+          400 14px/20px "Instrument Sans",
+          sans-serif;
       }
       .task-card.done .task-title {
         color: var(--soft);
@@ -478,7 +507,8 @@
         background: var(--surface-hover);
       }
       .task-card.done .task-check {
-        background: var(--accent) url("assets/complete_icon.png") center / 12px 12px no-repeat;
+        background: var(--accent) url("assets/complete_icon.png") center / 12px
+          12px no-repeat;
       }
       .task-card.done .task-check::after {
         content: none;
@@ -573,7 +603,9 @@
         flex: 1;
         height: 29px;
         padding: 5px 8px;
-        font: 500 12px/16px "Instrument Sans", sans-serif;
+        font:
+          500 12px/16px "Instrument Sans",
+          sans-serif;
       }
       .add-form button,
       .primary-btn {
@@ -599,7 +631,9 @@
       .edit-form select {
         width: 100%;
         padding: 5px 7px;
-        font: 500 12px/16px "Instrument Sans", sans-serif;
+        font:
+          500 12px/16px "Instrument Sans",
+          sans-serif;
       }
       .edit-form .edit-important {
         display: flex;
@@ -642,12 +676,16 @@
       }
       .edit-actions button {
         padding: 4px 7px;
-        font: 500 12px/16px "Instrument Sans", sans-serif;
+        font:
+          500 12px/16px "Instrument Sans",
+          sans-serif;
       }
       .empty-column {
         color: var(--soft);
         padding: 8px 3px;
-        font: 400 12px/16px "Instrument Sans", sans-serif;
+        font:
+          400 12px/16px "Instrument Sans",
+          sans-serif;
       }
       .important {
         color: var(--soft);
@@ -726,10 +764,11 @@
     </style>
   </head>
   <body>
+    <!-- Auth Panel -->
     <section id="auth-panel" class="auth-panel" hidden>
       <div class="auth-card">
         <h1>Sign in to sync tasks</h1>
-        <p>Enter your email and we’ll send you a secure sign-in link.</p>
+        <p>Enter your email and we'll send you a secure sign-in link.</p>
         <form id="sign-in-form">
           <input
             id="auth-email"
@@ -747,15 +786,23 @@
     <div id="app" class="app">
       <aside class="sidebar">
         <div class="brand-row">
-          <div class="brand"> <img class="brand-mark" src="assets/check_icon.png" alt="Check">
-          </span>To Doer</div>
+          <div class="brand">
+            <img class="brand-mark" src="assets/check_icon.png" alt="" />
+            <span>To Doer</span>
+          </div>
           <span class="daily-label">Daily</span>
         </div>
         <nav id="nav" aria-label="Task views"></nav>
         <div class="sidebar-divider" aria-hidden="true"></div>
         <nav id="list-nav" class="list-nav" aria-label="Your lists"></nav>
         <div class="sidebar-bottom">
-          <button id="new-list" type="button"><img class="new-list-icon" src="assets/newlist_icon.png" alt="" />New list</button>
+          <button id="new-list" type="button">
+            <img
+              class="new-list-icon"
+              src="assets/newlist_icon.png"
+              alt=""
+            />New list
+          </button>
           <div class="sidebar-tools">
             <button id="exp" type="button">Export backup</button>
             <button id="imp" type="button">Import backup</button>
@@ -785,10 +832,23 @@
               <button id="sign-out" type="button">Sign out</button>
             </div>
             <label class="header-search">
-              <span aria-hidden="true"><img src="assets/search_icon.png" alt="" /></span>
-              <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks" />
+              <span aria-hidden="true"
+                ><img src="assets/search_icon.png" alt=""
+              /></span>
+              <input
+                id="search"
+                type="search"
+                placeholder="Search tasks"
+                aria-label="Search tasks"
+              />
             </label>
-            <button id="clear-completed" type="button"><img class="clear-completed-icon" src="assets/complete_icon.png" alt="" />Clear completed</button>
+            <button id="clear-completed" type="button">
+              <img
+                class="clear-completed-icon"
+                src="assets/complete_icon.png"
+                alt=""
+              />Clear completed
+            </button>
           </div>
         </header>
         <div id="board" class="board" aria-label="Task board"></div>
@@ -805,6 +865,7 @@
       const today = iso(new Date());
       const KEY = "myday-tasks";
       const LIST_KEY = "myday-lists";
+      const AUTH_EMAIL_KEY = "myday-auth-email";
       const SUPABASE_CONFIG = window.SUPABASE_CONFIG || {};
       const CLOUD_MIGRATION_KEY =
         "myday-supabase-migrated:" + (SUPABASE_CONFIG.url || "unconfigured");
@@ -823,7 +884,11 @@
       ];
       const SYSTEM_VIEWS = [
         { id: "today", title: "My Day", icon: "assets/myday_icon.png" },
-        { id: "important", title: "Important", icon: "assets/important_icon.png" },
+        {
+          id: "important",
+          title: "Important",
+          icon: "assets/important_icon.png",
+        },
         { id: "planned", title: "Planned", icon: "assets/plan_icon.png" },
         { id: "tasks", title: "Tasks", icon: "assets/task_icon.png" },
       ];
@@ -893,6 +958,7 @@
         return node;
       };
 
+      // Normalize a task object to ensure it has all required properties and valid values
       function normalizeTask(item) {
         const stage = STAGES.some((column) => column.id === item.stage)
           ? item.stage
@@ -912,12 +978,10 @@
           p: PRIORITIES.includes(item.p) ? item.p : "Normal",
           done: Boolean(item.done) || stage === "done",
           stage,
-          progress:
-            Number.isFinite(item.progress)
-              ? Math.max(0, Math.min(100, Math.round(item.progress)))
-              : 0,
-          listId:
-            typeof listId === "string" && listId ? listId : "work",
+          progress: Number.isFinite(item.progress)
+            ? Math.max(0, Math.min(100, Math.round(item.progress)))
+            : 0,
+          listId: typeof listId === "string" && listId ? listId : "work",
           important: Boolean(item.important),
         };
         if (task.done && typeof item.doneOn === "string") {
@@ -926,6 +990,7 @@
         return task;
       }
 
+      // Seed tasks for first-time users
       function starterTasks() {
         const work = [
           ["Send report to Fran before noon", "todo", 0, false],
@@ -964,6 +1029,7 @@
         return [...work, ...home, ...reading];
       }
 
+      // Create a new task object with default properties
       function seedTask(title, listId, stage) {
         return {
           id: makeId(),
@@ -978,12 +1044,14 @@
         };
       }
 
+      // Add a specified number of days to a date string in "YYYY-MM-DD" format and return the new date in the same format
       function addDays(date, days) {
         const [year, month, day] = date.split("-").map(Number);
         const value = new Date(year, month - 1, day + days);
         return iso(value);
       }
 
+      // Load tasks and lists from localStorage, or initialize with starter tasks if none are found. Validate the data and handle any errors that occur during loading.
       function load() {
         try {
           const storedTasks = localStorage.getItem(KEY);
@@ -1015,6 +1083,7 @@
         }
       }
 
+      // Save the current tasks and lists to localStorage or queue a cloud save if cloud sync is enabled. If saving fails, disable further saves and notify the user.
       function save() {
         if (cloudReady) {
           clearTimeout(cloudSaveTimer);
@@ -1048,6 +1117,7 @@
         if (error) throw error;
       }
 
+      // Queue a cloud save operation for the specified user and snapshot of tasks and lists. The save operation is chained to ensure that saves are performed in order, and any errors are logged and notified to the user.
       function queueCloudSave(userId, snapshot) {
         const write = cloudWriteChain.then(async () => {
           if (!cloudReady || cloudUserId !== userId) return;
@@ -1062,6 +1132,7 @@
         return write;
       }
 
+      // Display an authentication message to the user in the auth panel.
       function showAuthMessage(message) {
         $("auth-message").textContent = message;
       }
@@ -1082,10 +1153,7 @@
         }
 
         const userId = session.user.id;
-        if (
-          cloudUserId === userId ||
-          loadingUserId === userId
-        ) {
+        if (cloudUserId === userId || loadingUserId === userId) {
           return;
         }
 
@@ -1175,6 +1243,11 @@
 
       async function initializeStorage() {
         load();
+        try {
+          $("auth-email").value = localStorage.getItem(AUTH_EMAIL_KEY) || "";
+        } catch (error) {
+          console.error("Could not load the remembered sign-in email.", error);
+        }
         legacyMigrationData = {
           tasks: JSON.parse(JSON.stringify(tasks)),
           lists: JSON.parse(JSON.stringify(lists)),
@@ -1198,10 +1271,15 @@
           if (!window.supabase || !window.supabase.createClient) {
             await new Promise((resolve, reject) => {
               const script = document.createElement("script");
-              script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+              script.src =
+                "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
               script.onload = resolve;
               script.onerror = () =>
-                reject(new Error("Supabase could not load. Check your internet connection."));
+                reject(
+                  new Error(
+                    "Supabase could not load. Check your internet connection.",
+                  ),
+                );
               document.head.append(script);
             });
           }
@@ -1211,6 +1289,13 @@
           supabaseClient = window.supabase.createClient(
             SUPABASE_CONFIG.url,
             SUPABASE_CONFIG.publishableKey,
+            {
+              auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+              },
+            },
           );
           const { data, error } = await supabaseClient.auth.getSession();
           if (error) throw error;
@@ -1226,6 +1311,7 @@
         }
       }
 
+      // Determine whether a given task matches the currently active view or list. This function checks the task's properties against the criteria defined by the viewId, such as list membership, due date, importance, and completion status.
       function taskMatchesView(task, viewId) {
         if (viewId.indexOf("list:") === 0) {
           return task.listId === viewId.slice(5);
@@ -1239,6 +1325,7 @@
         return true;
       }
 
+      // Return an array of tasks that are visible based on the current active view and any search query. This function filters the tasks array to include only those tasks that match the criteria defined by the active view and contain the search query in their title.
       function visibleTasks() {
         const query = searchQuery.trim().toLowerCase();
         return tasks.filter(
@@ -1248,12 +1335,14 @@
         );
       }
 
+      // Count the number of tasks that match the specified viewId and are not marked as done. This function filters the tasks array to include only those tasks that match the criteria defined by the viewId and have a done property set to false, returning the count of such tasks.
       function countForView(viewId) {
         return tasks
           .filter((task) => taskMatchesView(task, viewId))
           .filter((task) => !task.done).length;
       }
 
+      // Return the title of the currently selected view or list. This function checks the activeView variable against the predefined SYSTEM_VIEWS and user-defined lists to determine the appropriate title to display in the UI, defaulting to "Tasks" if no match is found.
       function selectedTitle() {
         const systemView = SYSTEM_VIEWS.find((item) => item.id === activeView);
         if (systemView) return systemView.title;
@@ -1267,6 +1356,7 @@
         reading: "assets/reading_icon.png",
       };
 
+      // Render a navigation item button for the sidebar, including its title, icon, task count, and associated view ID. This function creates a button element with appropriate event handlers and accessibility attributes, allowing users to switch between different task views or lists in the application.
       function renderNavItem(title, icon, count, id) {
         const button = el(
           "button",
@@ -1296,6 +1386,7 @@
         return button;
       }
 
+      // Enable editing mode for a specific task by setting the editingId to the task's ID and rendering the UI. This function also focuses the input field for editing the task's title, allowing the user to make changes directly.
       function editTask(task) {
         editingId = task.id;
         inlineEditingId = null;
@@ -1304,6 +1395,7 @@
         if (input) input.focus();
       }
 
+      // Enable inline editing mode for a specific task by setting the inlineEditingId to the task's ID and rendering the UI. This function focuses and selects the input field for editing the task's title, allowing the user to make changes directly within the task list.
       function editTaskText(task) {
         editingId = null;
         inlineEditingId = task.id;
@@ -1315,6 +1407,7 @@
         }
       }
 
+      // Finalize the inline editing of a task's title. If the saveChanges flag is true and the input value is not empty, update the task's title. Reset the inlineEditingId and re-render the UI to reflect any changes made during editing.
       function finishInlineTaskEdit(task, input, saveChanges) {
         if (inlineEditingId !== task.id) return;
         const title = input.value.trim();
@@ -1323,6 +1416,7 @@
         render();
       }
 
+      // Create a DOM element for a task's title, either as a button for editing or as an input field for inline editing. This function checks if the task is currently being edited inline and returns the appropriate element with event handlers for editing and saving changes.
       function createTaskTitleElement(task) {
         if (inlineEditingId !== task.id) {
           return el("button", {
@@ -1359,6 +1453,7 @@
         return input;
       }
 
+      // Render a task card element for the given task object. If the task is currently being edited, display an editable form with inputs for title, due date, priority, stage, and progress. Otherwise, display the task's title, due date, priority, and progress in a read-only format. The function also handles drag-and-drop functionality for reordering tasks.
       function renderTask(task) {
         if (editingId === task.id) {
           const titleInput = el("input", {
@@ -1417,22 +1512,21 @@
             oninput: (event) => {
               editedProgress = Number(event.target.value);
               progressValue.textContent = editedProgress + "%";
-              event.target.style.setProperty("--progress", editedProgress + "%");
+              event.target.style.setProperty(
+                "--progress",
+                editedProgress + "%",
+              );
             },
           });
           progressSlider.style.setProperty("--progress", editedProgress + "%");
-          const progressEditor = el(
-            "div",
-            { className: "edit-progress" },
-            [
-              el("span", {
-                className: "task-progress-label",
-                textContent: "Progress",
-              }),
-              progressValue,
-              progressSlider,
-            ],
-          );
+          const progressEditor = el("div", { className: "edit-progress" }, [
+            el("span", {
+              className: "task-progress-label",
+              textContent: "Progress",
+            }),
+            progressValue,
+            progressSlider,
+          ]);
           progressEditor.hidden = stageSelect.value !== "doing";
           stageSelect.addEventListener("change", () => {
             progressEditor.hidden = stageSelect.value !== "doing";
@@ -1540,21 +1634,28 @@
             }),
             createTaskTitleElement(task),
             el("div", { className: "task-controls" }, [
-              el("button", {
-                type: "button",
-                className: "task-control important",
-                ariaLabel: (task.important ? "Unmark important: " : "Mark important: ") + task.t,
-                onclick: () => {
-                  task.important = !task.important;
-                  render();
+              el(
+                "button",
+                {
+                  type: "button",
+                  className: "task-control important",
+                  ariaLabel:
+                    (task.important
+                      ? "Unmark important: "
+                      : "Mark important: ") + task.t,
+                  onclick: () => {
+                    task.important = !task.important;
+                    render();
+                  },
                 },
-              }, [
-                el("img", {
-                  className: "important-icon",
-                  src: "assets/important_icon.png",
-                  alt: "",
-                }),
-              ]),
+                [
+                  el("img", {
+                    className: "important-icon",
+                    src: "assets/important_icon.png",
+                    alt: "",
+                  }),
+                ],
+              ),
               el("button", {
                 type: "button",
                 className: "task-control",
@@ -1579,6 +1680,7 @@
         return card;
       }
 
+      // Render a column for a specific stage, including its tasks and an add task form. This function filters the tasks based on the stage, creates a list of task elements, and sets up drag-and-drop functionality for moving tasks between columns. It also includes an input form for adding new tasks to the column.
       function renderColumn(stage, allTasks) {
         const columnTasks = allTasks.filter((task) => task.stage === stage.id);
         const list = el(
@@ -1623,7 +1725,9 @@
           ],
         );
         if (columnTasks.length === 0) {
-          list.append(el("div", { className: "empty-column", textContent: "No tasks" }));
+          list.append(
+            el("div", { className: "empty-column", textContent: "No tasks" }),
+          );
         }
         const addForm = el(
           "form",
@@ -1672,6 +1776,7 @@
         return column;
       }
 
+      // Render the entire application UI based on the current state, including the navigation, task columns, and status information. This function saves the current state, filters visible tasks, counts open and completed tasks, updates the day picker and status text, and renders navigation items and task columns accordingly.
       function render() {
         save();
         const shownTasks = visibleTasks();
@@ -1685,7 +1790,12 @@
           openCount + " open · " + doneCount + " completed";
         $("nav").replaceChildren(
           ...SYSTEM_VIEWS.map((item) =>
-            renderNavItem(item.title, item.icon, countForView(item.id), item.id),
+            renderNavItem(
+              item.title,
+              item.icon,
+              countForView(item.id),
+              item.id,
+            ),
           ),
         );
         $("list-nav").replaceChildren(
@@ -1693,7 +1803,8 @@
             renderNavItem(
               list.name,
               LIST_ICONS[list.id] || "assets/task_icon.png",
-              tasks.filter((task) => task.listId === list.id && !task.done).length,
+              tasks.filter((task) => task.listId === list.id && !task.done)
+                .length,
               "list:" + list.id,
             ),
           ),
@@ -1723,7 +1834,11 @@
       $("new-list").onclick = () => {
         const name = prompt("Name your new list");
         if (!name || !name.trim()) return;
-        if (lists.some((list) => list.name.toLowerCase() === name.trim().toLowerCase())) {
+        if (
+          lists.some(
+            (list) => list.name.toLowerCase() === name.trim().toLowerCase(),
+          )
+        ) {
           note("A list with that name already exists.");
           return;
         }
@@ -1793,21 +1908,36 @@
       $("sign-in-form").onsubmit = async (event) => {
         event.preventDefault();
         if (!supabaseClient) {
-          showAuthMessage("Supabase is not connected. Check the project configuration and reload.");
+          showAuthMessage(
+            "Supabase is not connected. Check the project configuration and reload.",
+          );
           return;
         }
         const button = $("sign-in-button");
+        const email = $("auth-email").value.trim();
         button.disabled = true;
         showAuthMessage("Sending your sign-in link…");
         try {
           const { error } = await supabaseClient.auth.signInWithOtp({
-            email: $("auth-email").value.trim(),
+            email,
             options: {
-              emailRedirectTo: window.location.origin + window.location.pathname,
+              emailRedirectTo:
+                window.location.origin + window.location.pathname,
             },
           });
           if (error) throw error;
-          showAuthMessage("Check your email for the sign-in link.");
+          try {
+            localStorage.setItem(AUTH_EMAIL_KEY, email);
+            showAuthMessage("Check your email for the sign-in link.");
+          } catch (storageError) {
+            showAuthMessage(
+              "Check your email for the sign-in link. This browser could not remember your email.",
+            );
+            console.error(
+              "Could not remember the sign-in email.",
+              storageError,
+            );
+          }
         } catch (error) {
           showAuthMessage("Could not send sign-in link: " + error.message);
           console.error("Supabase sign-in failed.", error);
