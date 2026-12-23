@@ -1,0 +1,16 @@
+{
+  "name": "to-doer",
+  "version": "1.0.0",
+  "description": "A simple to-do web application",
+  "main": "index.html",
+  "scripts": {
+    "dev": "echo 'This is a vanilla HTML project. Open index.html in a browser or use a local server.'",
+    "build": "echo 'No build step required for vanilla HTML project'"
+  },
+  "keywords": ["todo", "productivity"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
