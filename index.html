@@ -607,6 +607,14 @@
           500 12px/16px "Instrument Sans",
           sans-serif;
       }
+      .add-form select {
+        width: 92px;
+        height: 29px;
+        padding: 4px 6px;
+        font:
+          500 11px/16px "Instrument Sans",
+          sans-serif;
+      }
       .add-form button,
       .primary-btn {
         background: var(--accent);
@@ -783,7 +791,10 @@
         <p id="auth-message" role="status" aria-live="polite"></p>
       </div>
     </section>
-    <div id="app" class="app">
+
+    <section id="app" class="app">
+
+      <!-- Sidebar -->
       <aside class="sidebar">
         <div class="brand-row">
           <div class="brand">
@@ -810,6 +821,8 @@
           </div>
         </div>
       </aside>
+
+      <!-- Workspace -->
       <main class="workspace">
         <header>
           <div class="header-main">
@@ -933,6 +946,21 @@
             typeof item.name === "string" &&
             item.name.trim(),
         );
+      const ensureDefaultLists = (items) => {
+        const existing = validLists(items)
+          ? items.map((list) => ({ id: list.id, name: list.name.trim() }))
+          : [];
+        const normalized = DEFAULT_LISTS.map((defaultList) => {
+          const saved = existing.find((list) => list.id === defaultList.id);
+          return saved ? { ...saved } : { ...defaultList };
+        });
+        existing.forEach((list) => {
+          if (!normalized.some((item) => item.id === list.id)) {
+            normalized.push(list);
+          }
+        });
+        return normalized;
+      };
       const note = (message) => {
         $("note").textContent = message;
         $("notice").textContent = message;
@@ -1066,10 +1094,7 @@
           if (storedLists !== null) {
             const parsedLists = JSON.parse(storedLists);
             if (!validLists(parsedLists)) throw new Error("Invalid list data");
-            lists = parsedLists.map((list) => ({
-              id: list.id,
-              name: list.name.trim(),
-            }));
+            lists = ensureDefaultLists(parsedLists);
           }
           if (!lists.length) lists = DEFAULT_LISTS.map((list) => ({ ...list }));
           tasks.forEach((task) => {
@@ -1175,12 +1200,7 @@
           const migrationComplete =
             localStorage.getItem(CLOUD_MIGRATION_KEY) === "true";
           const cloudTasks = data ? data.tasks.map(normalizeTask) : [];
-          const cloudLists = data
-            ? data.lists.map((list) => ({
-                id: list.id,
-                name: list.name.trim(),
-              }))
-            : [];
+          const cloudLists = data ? ensureDefaultLists(data.lists) : [];
           if (!migrationComplete) {
             const legacyTasks = legacyMigrationData
               ? legacyMigrationData.tasks
@@ -1196,13 +1216,10 @@
                 .map(normalizeTask)
                 .filter((task) => !taskIds.has(task.id)),
             ];
-            lists = [
+            lists = ensureDefaultLists([
               ...cloudLists,
               ...legacyLists.filter((list) => !listIds.has(list.id)),
-            ];
-            if (!lists.length) {
-              lists = DEFAULT_LISTS.map((list) => ({ ...list }));
-            }
+            ]);
             await upsertCloudData(userId, { tasks, lists });
             localStorage.setItem(CLOUD_MIGRATION_KEY, "true");
             note("Your browser tasks were imported into Supabase.");
@@ -1489,6 +1506,17 @@
               }),
             ),
           );
+          const listSelect = el(
+            "select",
+            { ariaLabel: "Category" },
+            lists.map((list) =>
+              el("option", {
+                value: list.id,
+                textContent: list.name,
+                selected: list.id === task.listId,
+              }),
+            ),
+          );
           const importantLabel = el("label", { className: "edit-important" }, [
             el("input", {
               type: "checkbox",
@@ -1542,6 +1570,7 @@
                 task.d = dueInput.value || today;
                 task.p = priority.value;
                 task.stage = stageSelect.value;
+                task.listId = listSelect.value;
                 task.done = task.stage === "done";
                 if (task.stage === "doing") task.progress = editedProgress;
                 if (task.done) task.doneOn = today;
@@ -1555,6 +1584,7 @@
               titleInput,
               dueInput,
               priority,
+              listSelect,
               stageSelect,
               progressEditor,
               importantLabel,
@@ -1736,6 +1766,7 @@
             onsubmit: (event) => {
               event.preventDefault();
               const input = addForm.querySelector("input");
+              const listSelect = addForm.querySelector("select");
               const title = input.value.trim();
               if (!title) return;
               tasks.push({
@@ -1751,7 +1782,7 @@
                 stage: stage.id,
                 done: stage.id === "done",
                 progress: 0,
-                listId: activeListId,
+                listId: listSelect.value,
                 important: activeView === "important",
                 ...(stage.id === "done" ? { doneOn: today } : {}),
               });
@@ -1769,6 +1800,21 @@
               ariaLabel: "Add a task to " + stage.title,
               required: true,
             }),
+            el(
+              "select",
+              { ariaLabel: "Category" },
+              lists.map((list) =>
+                el("option", {
+                  value: list.id,
+                  textContent: list.name,
+                  selected:
+                    list.id ===
+                    (activeView.startsWith("list:")
+                      ? activeListId
+                      : "work"),
+                }),
+              ),
+            ),
             el("button", { type: "submit", textContent: "Add" }),
           ],
         );
@@ -1884,10 +1930,7 @@
               : DEFAULT_LISTS;
           if (!validTasks(importedTasks)) throw new Error("Invalid backup");
           if (confirm("Replace your current tasks with this backup?")) {
-            lists = importedLists.map((list) => ({
-              id: list.id,
-              name: list.name.trim(),
-            }));
+            lists = ensureDefaultLists(importedLists);
             tasks = importedTasks.map(normalizeTask);
             tasks.forEach((task) => {
               if (!lists.some((list) => list.id === task.listId)) {
